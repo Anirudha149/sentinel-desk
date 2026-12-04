@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import api from '@/lib/api';
+import { TableSkeleton, EmptyState, ErrorState, PageHeader } from '@/components';
 
 interface Case {
   id: string;
@@ -67,6 +68,7 @@ export default function CasesPage() {
       const response = await api.get<CasesResponse>('/cases?' + params.toString());
       setCases(response.data.cases);
       setTotal(response.data.total);
+      setError('');
     } catch (err: unknown) {
       const axiosError = err as { response?: { status?: number; data?: { detail?: string } } };
       if (axiosError.response?.status === 401) {
@@ -84,11 +86,7 @@ export default function CasesPage() {
   }, [page, statusFilter, priorityFilter, assigneeFilter]);
 
   if (authLoading || isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-500 border-t-transparent"></div>
-      </div>
-    );
+    return <TableSkeleton rows={5} columns={6} />;
   }
 
   if (!user) {
@@ -117,33 +115,29 @@ export default function CasesPage() {
     );
   };
 
+  const handleRetry = () => {
+    fetchCases();
+  };
+
+  if (error) {
+    return (
+      <ErrorState
+        message={error}
+        onRetry={handleRetry}
+        onGoBack={() => router.push('/')}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <h1 className="text-xl font-bold text-gray-900">SentinelDesk</h1>
-              <span className="ml-4 px-2 py-1 text-xs font-medium bg-indigo-100 text-indigo-800 rounded-full">
-                {user.tenant_name}
-              </span>
-            </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-500">{user.full_name} ({user.role})</span>
-              <button onClick={() => { logout(); router.push('/login'); }} className="text-sm text-gray-500 hover:text-gray-700">
-                Sign out
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title="Cases"
+        subtitle={total + ' total cases'}
+        tenantName={user.tenant_name}
+      />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Cases</h2>
-          <p className="text-gray-500 mt-1">{total} total cases</p>
-        </div>
-
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
           <div className="flex flex-wrap gap-4">
             <div>
@@ -176,12 +170,6 @@ export default function CasesPage() {
           </div>
         </div>
 
-        {error && (
-          <div className="bg-red-50 text-red-600 px-4 py-3 rounded-md text-sm mb-4">
-            {error}
-          </div>
-        )}
-
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
@@ -198,7 +186,17 @@ export default function CasesPage() {
               <tbody className="bg-white divide-y divide-gray-200">
                 {cases.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-gray-500">No cases found</td>
+                    <td colSpan={6} className="px-6 py-12">
+                      <EmptyState
+                        title="No cases found"
+                        description="There are no cases matching your current filters. Try adjusting your search criteria or check back later."
+                        icon={
+                          <svg className="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                          </svg>
+                        }
+                      />
+                    </td>
                   </tr>
                 ) : (
                   cases.map((c) => (
