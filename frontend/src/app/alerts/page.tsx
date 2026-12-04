@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import api from '@/lib/api';
-import { TableSkeleton, EmptyState, ErrorState, PageHeader } from '@/components';
+import { TableSkeleton, EmptyState, ErrorState, PageHeader, Navigation } from '@/components';
 
 interface Alert {
   id: string;
@@ -128,6 +128,7 @@ export default function AlertsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Navigation />
       <PageHeader
         title="Alerts"
         subtitle={total + ' total alerts'}

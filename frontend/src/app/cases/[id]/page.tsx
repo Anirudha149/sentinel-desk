@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import api from '@/lib/api';
+import { PageHeader, Navigation } from '@/components';
+import Link from 'next/link';
 
 interface Case {
   id: string;
@@ -158,33 +160,35 @@ export default function CaseDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <button onClick={() => router.push('/cases')} className="text-gray-500 hover:text-gray-700 mr-4">
-                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-              </button>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">SentinelDesk</h1>
-                <span className="ml-2 px-2 py-1 text-xs font-medium bg-indigo-100 text-indigo-800 rounded-full">
-                  {user.tenant_name}
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-500">{user.full_name} ({user.role})</span>
-              <button onClick={() => { logout(); router.push('/login'); }} className="text-sm text-gray-500 hover:text-gray-700">
-                Sign out
-              </button>
-            </div>
+      <Navigation />
+      <PageHeader
+        title="Case Details"
+        tenantName={user.tenant_name}
+        actions={
+          <div className="flex items-center space-x-2">
+            <Link href="/cases" className="text-sm text-gray-500 hover:text-gray-700">
+              Back to list
+            </Link>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Case to Alert link */}
+        {caseData.alert_id && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
+            <Link
+              href={'/alerts/' + caseData.alert_id}
+              className="inline-flex items-center px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors"
+            >
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              View Related Alert
+            </Link>
+          </div>
+        )}
+
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">{caseData.title}</h2>
