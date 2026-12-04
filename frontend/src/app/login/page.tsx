@@ -86,12 +86,7 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <div className="text-center text-sm text-gray-500">
-          <p>Demo accounts:</p>
-          <p className="font-mono text-xs">analyst@acme.com / demo123</p>
-          <p className="font-mono text-xs">analyst@globex.com / demo123</p>
         </div>
-      </div>
     </div>
   );
 }
