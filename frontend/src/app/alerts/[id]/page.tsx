@@ -33,6 +33,16 @@ const STATUS_COLORS: Record<string, string> = {
   false_positive: 'bg-purple-100 text-purple-800',
 };
 
+function formatJson(raw: string | null) {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return JSON.stringify(parsed, null, 2);
+  } catch {
+    return raw;
+  }
+}
+
 export default function AlertDetailPage() {
   const params = useParams();
   const { user, isLoading: authLoading, logout } = useAuth();
@@ -116,6 +126,8 @@ export default function AlertDetailPage() {
     );
   };
 
+  const formattedRawData = formatJson(alert.raw_data);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm border-b border-gray-200">
@@ -185,11 +197,11 @@ export default function AlertDetailPage() {
               </dl>
             </div>
 
-            {alert.raw_data && (
+            {formattedRawData && (
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h3 className="text-lg font-medium text-gray-900 mb-3">Raw Event Data</h3>
-                <pre className="bg-gray-100 p-4 rounded-md text-sm text-gray-700 overflow-x-auto max-h-96">
-                  {alert.raw_data}
+                <pre className="bg-gray-100 p-4 rounded-md text-sm text-gray-700 overflow-x-auto max-h-96 font-mono">
+                  {formattedRawData}
                 </pre>
               </div>
             )}

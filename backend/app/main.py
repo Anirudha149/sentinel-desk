@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.db.session import engine, Base
-from app.api import auth, alerts, cases
+from app.api import auth, alerts, cases, users
 
 
 app = FastAPI(title=settings.APP_NAME, debug=settings.DEBUG)
@@ -25,6 +25,7 @@ def create_tables():
 app.include_router(auth.router)
 app.include_router(alerts.router)
 app.include_router(cases.router)
+app.include_router(users.router)
 
 
 @app.get('/health')
