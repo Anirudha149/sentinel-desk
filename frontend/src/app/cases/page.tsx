@@ -138,11 +138,12 @@ export default function CasesPage() {
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Filters - responsive */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
-          <div className="flex flex-wrap gap-4">
-            <div>
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="w-full sm:w-48">
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="block w-full sm:w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+              <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
                 <option value="">All Statuses</option>
                 <option value="open">Open</option>
                 <option value="in_progress">In Progress</option>
@@ -151,9 +152,9 @@ export default function CasesPage() {
                 <option value="closed">Closed</option>
               </select>
             </div>
-            <div>
+            <div className="w-full sm:w-48">
               <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-              <select value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value); setPage(1); }} className="block w-full sm:w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+              <select value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value); setPage(1); }} className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
                 <option value="">All Priorities</option>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -161,9 +162,9 @@ export default function CasesPage() {
                 <option value="critical">Critical</option>
               </select>
             </div>
-            <div>
+            <div className="w-full sm:w-48">
               <label className="block text-sm font-medium text-gray-700 mb-1">Assignee</label>
-              <select value={assigneeFilter} onChange={(e) => { setAssigneeFilter(e.target.value); setPage(1); }} className="block w-full sm:w-48 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+              <select value={assigneeFilter} onChange={(e) => { setAssigneeFilter(e.target.value); setPage(1); }} className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
                 <option value="">All Assignees</option>
               </select>
             </div>
@@ -173,13 +174,13 @@ export default function CasesPage() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-gray-50 hidden md:table-header-group">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assignee</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Assignee</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Created</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
@@ -201,15 +202,15 @@ export default function CasesPage() {
                 ) : (
                   cases.map((c) => (
                     <tr key={c.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => router.push('/cases/' + c.id)}>
-                      <td className="px-6 py-4">
+                      <td className="px-4 sm:px-6 py-4">
                         <div className="text-sm font-medium text-gray-900">{c.title}</div>
-                        {c.description && <div className="text-sm text-gray-500 truncate max-w-xs">{c.description}</div>}
+                        {c.description && <div className="text-sm text-gray-500 truncate max-w-xs hidden sm:block">{c.description}</div>}
                       </td>
-                      <td className="px-6 py-4">{getStatusBadge(c.status)}</td>
-                      <td className="px-6 py-4">{getPriorityBadge(c.priority)}</td>
-                      <td className="px-6 py-4 text-sm text-gray-500">{c.assignee_id ? 'Assigned' : 'Unassigned'}</td>
-                      <td className="px-6 py-4 text-sm text-gray-500">{formatDate(c.created_at)}</td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 sm:px-6 py-4">{getStatusBadge(c.status)}</td>
+                      <td className="px-4 sm:px-6 py-4">{getPriorityBadge(c.priority)}</td>
+                      <td className="px-4 sm:px-6 py-4 hidden sm:table-cell text-sm text-gray-500">{c.assignee_id ? 'Assigned' : 'Unassigned'}</td>
+                      <td className="px-4 sm:px-6 py-4 hidden md:table-cell text-sm text-gray-500">{formatDate(c.created_at)}</td>
+                      <td className="px-4 sm:px-6 py-4">
                         <button onClick={(e) => { e.stopPropagation(); router.push('/cases/' + c.id); }} className="text-indigo-600 hover:text-indigo-900 text-sm font-medium">
                           View
                         </button>
@@ -221,8 +222,31 @@ export default function CasesPage() {
             </table>
           </div>
 
+          {/* Mobile card view */}
+          <div className="md:hidden divide-y divide-gray-200">
+            {cases.map((c) => (
+              <div key={c.id} className="p-4 hover:bg-gray-50 cursor-pointer" onClick={() => router.push('/cases/' + c.id)}>
+                <div className="flex items-start justify-between">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-medium text-gray-900 truncate">{c.title}</h3>
+                    {c.description && <p className="text-sm text-gray-500 truncate mt-1">{c.description}</p>}
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      {getStatusBadge(c.status)}
+                      {getPriorityBadge(c.priority)}
+                      <span className="text-xs text-gray-500 hidden sm:inline">{c.assignee_id ? 'Assigned' : 'Unassigned'}</span>
+                      <span className="text-xs text-gray-500">{formatDate(c.created_at)}</span>
+                    </div>
+                  </div>
+                  <button onClick={(e) => { e.stopPropagation(); router.push('/cases/' + c.id); }} className="text-indigo-600 hover:text-indigo-900 text-sm font-medium ml-4">
+                    View
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
           {total > pageSize && (
-            <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-sm text-gray-500">
                 Showing {((page - 1) * pageSize) + 1} to {Math.min(page * pageSize, total)} of {total}
               </div>
